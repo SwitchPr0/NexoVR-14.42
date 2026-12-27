@@ -38,6 +38,31 @@ jobs:
           export PATH="/usr/lib/llvm-18/bin:$PATH"
           sed -i 's/\r$//' construir_residente.sh construir_captura.sh construir_vr1.sh
           sed -i 's|/c/Program Files/LLVM/bin|/usr/lib/llvm-18/bin|g' construir_vr1.sh
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat <<'EOF' > "$RUNNER_TEMP/bin/wsl"
+          #!/usr/bin/env bash
+          while [ "$#" -gt 0 ]; do
+            case "$1" in
+              -d) shift 2 ;;
+              --) shift; break ;;
+              *) shift ;;
+            esac
+          done
+          if [ "$1" = "wslpath" ]; then
+            shift
+            [ "$1" = "-a" ] && shift
+            printf '%s\n' "$1"
+            exit 0
+          fi
+          if [ "$1" = "sh" ] && [ "${2:-}" = "-c" ]; then
+            cmd="$3"
+            cmd="${cmd##*&& }"
+            exec bash -lc "$cmd"
+          fi
+          exec "$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/bin/wsl"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
           chmod +x construir_residente.sh construir_captura.sh construir_vr1.sh
           bash construir_residente.sh
 
