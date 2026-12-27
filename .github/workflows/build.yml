@@ -36,6 +36,7 @@ jobs:
         working-directory: fantasma
         run: |
           export PATH="/usr/lib/llvm-18/bin:$PATH"
+          sed -i 's/\r$//' construir_residente.sh construir_captura.sh construir_vr1.sh
           chmod +x construir_residente.sh construir_captura.sh construir_vr1.sh
           bash construir_residente.sh
 
