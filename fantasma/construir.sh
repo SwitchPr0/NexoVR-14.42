@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 S="${PS5_PAYLOAD_SDK:-D:/LPZ/toolchain/ps5-payload-sdk}"
-LLVM="/c/Program Files/LLVM/bin"
+LLVM="${LLVM_BIN:-/c/Program Files/LLVM/bin}"
 W() { MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- "$@"; }
 B=build; mkdir -p $B/obj $B/stubs
 COMUM=(-fvisibility-nodllstorageclass=default --sysroot="$S" -target x86_64-sie-ps5 -isysroot "$S" -isystem "$S/target/include"
@@ -64,7 +64,11 @@ $T link --in build/llvm-pie.elf --out build/eboot.elf --stub-dir "$S/target/lib"
 $T self --sign --in build/eboot.elf --out build/eboot.bin --magic 0x1D3D154F
 $T self --inspect --file build/eboot.bin
 EOS
-W sh -c "cd '$(W wslpath -a "$(pwd -W)")' && sh build/converter.sh '$(W wslpath -a "$S")'"
+if command -v wsl >/dev/null 2>&1; then
+    W sh -c "cd '$(W wslpath -a "$(pwd -W)")' && sh build/converter.sh '$(W wslpath -a "$S")'"
+else
+    sh $B/converter.sh "$S"
+fi
 APP=$B/app/PPSA97360; rm -rf "$B/app"; mkdir -p $APP/sce_sys $APP/sce_module
 cp $B/eboot.bin $APP/; cp sce_sys/* $APP/sce_sys/; cp nativo/runtime/libc.prx $APP/sce_module/
 echo "== pronto"; find $APP -type f -exec ls -l {} +
