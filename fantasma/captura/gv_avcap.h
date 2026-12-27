@@ -305,7 +305,7 @@ static int avc_shift_for(uint32_t fw) {
   if (!fw) return 0;
   if (fw < 0x10000000u) return -0x20;
   if (fw < 0x11000000u) return -0x18;
-  return fw >= 0x13400000u && fw < 0x14000000u ? 8 : 0;
+  return fw >= 0x13400000u && fw < 0x14430000u ? 8 : 0;
 }
 static int avc_shift_found = 1000; /* a layout that opened in this process (avc_open's probe); 1000 = none */
 static int avc_trying_shift = 1000; /* the layout avc_open's probe asks avc_open_at for; 1000 = the usual */
