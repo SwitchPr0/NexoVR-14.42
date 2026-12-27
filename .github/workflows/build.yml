@@ -1,0 +1,46 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
+      LLVM_BIN: /usr/lib/llvm-18/bin
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 llvm-18 g++ zlib1g-dev unzip
+
+      - name: Install ps5-payload-dev/sdk
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/sdk.zip" \
+            https://github.com/ps5-payload-dev/sdk/releases/latest/download/ps5-payload-sdk.zip
+          sudo unzip -q -d /opt "$RUNNER_TEMP/sdk.zip"
+
+      - name: Build
+        run: bash construir.sh
+
+      - name: Upload ELF
+        uses: actions/upload-artifact@v7
+        with:
+          name: eboot-elf
+          path: build/eboot.elf
+          if-no-files-found: error
+
+      - name: Upload app folder
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-PPSA97360
+          path: build/app/
+          if-no-files-found: error
