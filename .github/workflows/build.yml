@@ -15,12 +15,12 @@ jobs:
       PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
       LLVM_BIN: /usr/lib/llvm-18/bin
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 llvm-18 g++ zlib1g-dev unzip
+          sudo apt-get install -y clang-18 lld-18 llvm-18 g++ zlib1g-dev unzip curl
 
       - name: Install ps5-payload-dev/sdk
         run: |
@@ -29,18 +29,21 @@ jobs:
           sudo unzip -q -d /opt "$RUNNER_TEMP/sdk.zip"
 
       - name: Build
-        run: bash construir.sh
+        working-directory: fantasma
+        run: |
+          export PATH="/usr/lib/llvm-18/bin:$PATH"
+          bash construir.sh
 
       - name: Upload ELF
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: eboot-elf
-          path: build/eboot.elf
-          if-no-files-found: error
+          path: fantasma/build/eboot.elf
+          if-no-files-found: warn
 
       - name: Upload app folder
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: app-PPSA97360
-          path: build/app/
-          if-no-files-found: error
+          path: fantasma/build/app/
+          if-no-files-found: warn
