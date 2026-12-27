@@ -15,35 +15,36 @@ jobs:
       PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
       LLVM_BIN: /usr/lib/llvm-18/bin
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 llvm-18 g++ zlib1g-dev unzip curl
+          sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18 g++ python3 zlib1g-dev unzip curl
 
       - name: Install ps5-payload-dev/sdk
         run: |
           curl -fsSL -o "$RUNNER_TEMP/sdk.zip" \
             https://github.com/ps5-payload-dev/sdk/releases/latest/download/ps5-payload-sdk.zip
-          sudo unzip -q -d /opt "$RUNNER_TEMP/sdk.zip"
+          sudo mkdir -p /opt/ps5-payload-sdk
+          sudo unzip -q -o "$RUNNER_TEMP/sdk.zip" -d /opt/ps5-payload-sdk
+          if [ -d /opt/ps5-payload-sdk/ps5-payload-sdk ] && [ ! -d /opt/ps5-payload-sdk/target ]; then
+            sudo mv /opt/ps5-payload-sdk/ps5-payload-sdk/* /opt/ps5-payload-sdk/
+          fi
 
       - name: Build
         working-directory: fantasma
         run: |
           export PATH="/usr/lib/llvm-18/bin:$PATH"
-          bash construir.sh
+          chmod +x construir_residente.sh construir_captura.sh construir_vr1.sh
+          bash construir_residente.sh
 
-      - name: Upload ELF
-        uses: actions/upload-artifact@v4
+      - name: Upload resident & capture ELFs
+        uses: actions/upload-artifact@v5
         with:
-          name: eboot-elf
-          path: fantasma/build/eboot.elf
-          if-no-files-found: warn
-
-      - name: Upload app folder
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-PPSA97360
-          path: fantasma/build/app/
-          if-no-files-found: warn
+          name: NexoVR-PS5-ELFs
+          path: |
+            fantasma/build/NexoVR-PS5.elf
+            fantasma/build/nexovr-capture.elf
+            fantasma/build/modulo/modulo.elf
+          if-no-files-found: error
